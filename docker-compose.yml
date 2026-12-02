@@ -1,0 +1,29 @@
+# docker-compose.yml
+services:
+  mkdocs:
+    container_name: mkdocs
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM squidfunk/mkdocs-material:latest
+        RUN pip install --no-cache-dir mkdocs-video
+    #ports:
+    #  - "8000:8000"
+    volumes:
+      - .:/docs
+    command: serve --dev-addr=0.0.0.0:8000
+    restart: unless-stopped
+    networks:
+      - edge
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=iot_edge"
+      - "traefik.http.routers.mkdocs.rule=Host(`docs.iimarky123.io.vn`)"
+      - "traefik.http.routers.mkdocs.entrypoints=websecure"
+      - "traefik.http.routers.mkdocs.tls.certresolver=letsencrypt"
+      - "traefik.http.services.mkdocs.loadbalancer.server.port=8000"
+
+networks:
+  edge:
+    name: iot_edge
+    external: true
