@@ -1,18 +1,21 @@
-# docker-compose.yml
+# compose.yaml
 services:
   mkdocs:
     container_name: mkdocs
     build:
       context: .
       dockerfile_inline: |
-        FROM squidfunk/mkdocs-material:latest
+        FROM squidfunk/mkdocs-material:latest AS builder
         RUN pip install --no-cache-dir mkdocs-video
+        WORKDIR /docs
+        COPY mkdocs.yml .
+        COPY docs ./docs
+        RUN mkdocs build --site-dir /site
+
+        FROM nginx:alpine
+        COPY --from=builder /site /usr/share/nginx/html
     #ports:
-    #  - "8000:8000"
-    volumes:
-      - ./mkdocs.yml:/docs/mkdocs.yml:ro
-      - ./docs:/docs/docs:ro
-    command: serve --dev-addr=0.0.0.0:8000
+    #  - "8000:80"
     restart: unless-stopped
     networks:
       - edge
@@ -23,7 +26,7 @@ services:
       - "traefik.http.routers.mkdocs.entrypoints=websecure"
       - "traefik.http.routers.mkdocs.tls.certresolver=letsencrypt"
       - "traefik.http.routers.mkdocs.middlewares=mkdocs-auth"
-      - "traefik.http.services.mkdocs.loadbalancer.server.port=8000"
+      - "traefik.http.services.mkdocs.loadbalancer.server.port=80"
       # Generate with: htpasswd -nbB <user> '<password>'
       # Set MKDOCS_AUTH_USERS in Dockhand or .env (single-quoted in .env, e.g. MKDOCS_AUTH_USERS='admin:$2y$05$...').
       # If pasting directly into this YAML instead of using an env var, double every '$' to '$$'.
