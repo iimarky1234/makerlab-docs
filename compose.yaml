@@ -5,17 +5,20 @@ services:
     build:
       context: .
       dockerfile_inline: |
-        FROM squidfunk/mkdocs-material:latest AS builder
-        RUN pip install --no-cache-dir mkdocs-video
-        WORKDIR /docs
-        COPY mkdocs.yml .
-        COPY docs ./docs
-        RUN mkdocs build --site-dir /site
-
-        FROM nginx:alpine
-        COPY --from=builder /site /usr/share/nginx/html
+        FROM squidfunk/mkdocs-material:latest
+        RUN apk add --no-cache nginx \
+            && pip install --no-cache-dir mkdocs-video \
+            && mkdir -p /usr/share/nginx/html /run/nginx \
+            && ln -sf /dev/stdout /var/log/nginx/access.log \
+            && ln -sf /dev/stderr /var/log/nginx/error.log \
+            && printf 'server {\n    listen 80 default_server;\n    root /usr/share/nginx/html;\n    index index.html;\n    error_page 404 /404.html;\n    location / {\n        try_files $$uri $$uri/ =404;\n    }\n}\n' > /etc/nginx/http.d/default.conf
+        ENTRYPOINT ["/sbin/tini", "--"]
+        CMD ["sh", "-c", "mkdocs build --clean --site-dir /usr/share/nginx/html && exec nginx -g 'daemon off;'"]
     #ports:
     #  - "8000:80"
+    volumes:
+      - ./mkdocs.yml:/docs/mkdocs.yml:ro
+      - ./docs:/docs/docs:ro
     restart: unless-stopped
     networks:
       - edge
