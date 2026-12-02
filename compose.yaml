@@ -21,7 +21,14 @@ services:
       - "traefik.http.routers.mkdocs.rule=Host(`docs.iimarky123.io.vn`)"
       - "traefik.http.routers.mkdocs.entrypoints=websecure"
       - "traefik.http.routers.mkdocs.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.mkdocs.middlewares=mkdocs-auth"
       - "traefik.http.services.mkdocs.loadbalancer.server.port=8000"
+      # Generate with: htpasswd -nbB <user> '<password>'
+      # Set MKDOCS_AUTH_USERS in Dockhand or .env (single-quoted in .env, e.g. MKDOCS_AUTH_USERS='admin:$2y$05$...').
+      # If pasting directly into this YAML instead of using an env var, double every '$' to '$$'.
+      - "traefik.http.middlewares.mkdocs-auth.basicauth.users=${MKDOCS_AUTH_USERS}"
+      - "traefik.http.middlewares.mkdocs-auth.basicauth.realm=MakerLab Docs"
+      - "traefik.http.middlewares.mkdocs-auth.basicauth.removeheader=true"
 
 networks:
   edge:
