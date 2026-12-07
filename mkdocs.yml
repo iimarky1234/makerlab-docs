@@ -1,36 +1,73 @@
-site_name: MakerLab's Test Server
-nav:
-  - Home: index.md
-  - EMQX: EMQX/index.md
-  - Home Assitant: HomeAssistant/index.md
+site_name: ThingLarp Python SDK
+site_description: Python library for communicating with the ThingLarp IoT platform over HTTP, Async, and MQTT.
+
 theme:
   name: material
-  font:
-    text: IBM Plex Sans   
-    code: IBM Plex Mono
+  favicon: assets/thinglarp.ico
+  logo: assets/thinglarp.png
   palette:
-    # Palette toggle for light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-
-    # Palette toggle for dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.instant
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+extra_css:
+  - stylesheets/extra.css
+
 plugins:
   - search
-  - mkdocs-video
+  - mkdocstrings:
+      handlers:
+        python:
+          paths:
+            - src
+          options:
+            show_source: false
+            show_root_heading: true
+            docstring_style: google
+
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
   - pymdownx.details
   - pymdownx.superfences
-  - attr_list
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
 
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+  - Guides:
+      - Channels and fields: guides/channels-and-fields.md
+      - Bulk writes and async: guides/bulk-and-async.md
+      - MQTT streaming: guides/mqtt.md
+      - Apps and automation: guides/apps-and-automation.md
+      - Error handling: guides/error-handling.md
+  - Reference:
+      - API reference: reference/api.md

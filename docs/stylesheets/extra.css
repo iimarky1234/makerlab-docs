@@ -1,0 +1,23 @@
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #2f7eb2;
+  --md-primary-fg-color--light: #4d97c8;
+  --md-primary-fg-color--dark: #1c4c6b;
+  --md-accent-fg-color: #008013;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #2f7eb2;
+  --md-primary-fg-color--light: #58a6d8;
+  --md-primary-fg-color--dark: #1c4c6b;
+  --md-accent-fg-color: #008013;
+}
+
+.md-header__button.md-logo img {
+  height: 1.5rem;
+  width: auto;
+}
+
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.4rem;
+}

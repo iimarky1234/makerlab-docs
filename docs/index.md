@@ -1,32 +1,67 @@
-# **Services run on Khang's VPS**
+# ThingLarp Python SDK
 
-## <u>**Services**</u>
+`thinglarp` is a typed Python client for the ThingLarp IoT platform. It supports synchronous HTTP, asynchronous HTTP with `asyncio`, and real-time MQTT over TCP, TLS, WebSockets, and WSS.
 
-- [Dockhand](https://dockhand.pro/) - *self-hosted Docker management UI for homelabs and teams*.
-- [EMQX](https://www.emqx.com/en) - *a high-throughput, distributed MQTT messaging and streaming platform built for IoT, industrial automation, connected vehicles, and AI data pipelines.*
-- [Home Assistant](https://www.home-assistant.io/) - *acts as a central hub to connect, monitor, and automate devices across thousands of brands and protocols from a single interface*
-- [ZaloNotify-Dockhand](https://github.com/iimarky1234/ZaloNotify-Dockhand) - *a Zalo Notifier on Dockhand, notifies about containers status.*
+Unlike legacy ThingSpeak deployments limited to 8 fields per channel, ThingLarp channels support unlimited numbered fields (`field1`, `field2`, `field9`, `field15`, and beyond). Every method in `thinglarp` accepts arbitrary field numbers through either a `fields` dictionary or keyword arguments.
 
-## <u>**Link to service**</u>
+## Quick example
 
-- [dock.iimarky123.io.vn](https://dock.iimarky123.io.vn) - *Dockhand*
-- [emqx.iimarky123.io.vn](https://emqx.iimarky123.io.vn) - *EMQX*
-- [homeassist.iimarky123.io.vn](https://homeassist.iimarky123.io.vn) - *Home Assistant*
-- [Bot Dockhand-MakerLab](https://bot.zaloplatforms.com/bots/2451186915373590617) - *ZaloNotify-Dockhand*
+Install the package with `pip install thinglarp`, then write and read unlimited fields in a few lines:
 
-## <u>**Credentials**</u>
+```python
+from thinglarp import ThingLarpClient
 
-### Dockhand
+with ThingLarpClient("thinglarp.iimarky123.io.vn", write_api_key="YOUR_WRITE_KEY") as client:
+    result = client.write(field1=24.6, field9=1013.2, field15=0.84, status="nominal")
+    print(f"Stored entry {result.entry_id}")
 
-- Username: admin
-- Password: j5kHJ2@M2%?KnDK
+    latest = client.read_last_feed(channel_id=1, read_api_key="YOUR_READ_KEY")
+    print(latest.field_float(1), latest.field_float(9), latest.field_float(15))
+```
 
-### EMQX
+Bare domain names such as `thinglarp.iimarky123.io.vn` resolve to `https://` automatically. Local URLs such as `http://localhost:3000` keep their explicit scheme.
 
-- Username: admin
-- Password: M&SyR"D>v6zA_Gy
+## Capabilities
 
-### Home Assistant
+<div class="grid cards" markdown>
 
-- Username: admin
-- Password: _LD8RqBv=>7GL;%
+-   **Unlimited channel fields**
+
+    ---
+
+    Write, filter, aggregate, and export any numbered field (`field1` through `fieldN`) with typed `FeedEntry` helpers.
+
+    [Channels and fields guide](guides/channels-and-fields.md)
+
+-   **Bulk ingestion and async I/O**
+
+    ---
+
+    Send batches with absolute timestamps or relative `delta_t` offsets, and poll many devices concurrently with `AsyncThingLarpClient`.
+
+    [Bulk writes and async guide](guides/bulk-and-async.md)
+
+-   **MQTT over TCP, TLS, WS, and WSS**
+
+    ---
+
+    Publish telemetry and subscribe to live channel updates across all four ThingLarp Traefik broker endpoints.
+
+    [MQTT streaming guide](guides/mqtt.md)
+
+-   **TalkBack, Alerts, and ThingHTTP**
+
+    ---
+
+    Queue device commands in FIFO order, dispatch email alerts, trigger ThingHTTP actions, and inspect account usage.
+
+    [Apps and automation guide](guides/apps-and-automation.md)
+
+</div>
+
+## Next steps
+
+- Install the library and configure API key environment variables in [Installation](getting-started/installation.md).
+- Build a working channel, publish readings, and listen over MQTT in the [Quickstart](getting-started/quickstart.md).
+- Handle HTTP errors, timeouts, and network dropouts in [Error handling](guides/error-handling.md).
+- Browse every class, method, model, and exception in the [API reference](reference/api.md).
